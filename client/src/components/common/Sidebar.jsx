@@ -69,7 +69,7 @@ const navigationItems = [
 
 const Sidebar = ({ isOpen, isVisible, onClose }) => {
   const { user } = useAuth();
-  const { hasPermission, hasRole } = useOrganization();
+  const { organization, hasPermission, hasRole } = useOrganization();
   const permissions = {
     "/dashboard": "viewAnalytics",
     "/jobs": "manageJobs",
@@ -89,22 +89,39 @@ const Sidebar = ({ isOpen, isVisible, onClose }) => {
         ]
       : user?.role === "admin"
         ? [{ name: "System dashboard", path: "/admin", icon: LayoutDashboard }]
-        : navigationItems.filter((item) => {
-            if (user?.role === "recruiter" && item.path === "/candidates")
-              return false;
-            if (item.path === "/organization/settings")
-            return hasRole("owner");
-          if (
-            user?.role === "recruiter" &&
-            ["/dashboard", "/jobs", "/applications", "/interviews"].includes(
-              item.path,
-            )
-          )
-            return true;
-          return (
-            !permissions[item.path] || hasPermission(permissions[item.path])
-          );
-          });
+        : (() => {
+            if (!organization) {
+              return [
+                {
+                  name: "Dashboard",
+                  path: "/dashboard",
+                  icon: LayoutDashboard,
+                },
+                {
+                  name: "Organization",
+                  path: "/organization",
+                  icon: Building2,
+                },
+              ];
+            }
+
+            return navigationItems.filter((item) => {
+              if (user?.role === "recruiter" && item.path === "/candidates")
+                return false;
+              if (item.path === "/organization/settings")
+                return hasRole("owner");
+              if (
+                user?.role === "recruiter" &&
+                ["/dashboard", "/jobs", "/applications", "/interviews"].includes(
+                  item.path,
+                )
+              )
+                return true;
+              return (
+                !permissions[item.path] || hasPermission(permissions[item.path])
+              );
+            });
+          })();
 
   return (
     <>
