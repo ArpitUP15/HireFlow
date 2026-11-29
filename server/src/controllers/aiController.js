@@ -40,14 +40,33 @@ async function documents(req) {
   };
 }
 function errorResponse(res, error) {
-  if (error instanceof z.ZodError)
+  if (error instanceof z.ZodError) {
+    const issue = error.issues[0];
+    const field = issue?.path[0];
+    let message =
+      "Some required AI input is missing or invalid. Check the candidate resume, job description, and selected records.";
+    if (field === "resumeText" && issue.code === "too_small")
+      message =
+        "No readable candidate resume text is available. Upload and parse the candidate's resume before screening or matching.";
+    else if (field === "resumeText" && issue.code === "too_big")
+      message =
+        "The candidate's parsed resume is too long to analyze. Upload a shorter resume and parse it again.";
+    else if (field === "jobDescription" && issue.code === "too_small")
+      message =
+        "This job's description is too short for AI analysis. Add at least 10 characters and try again.";
+    else if (field === "jobDescription" && issue.code === "too_big")
+      message =
+        "This job's description is too long for AI analysis. Shorten it and try again.";
+    else if (field === "count")
+      message = "Question count must be a whole number between 1 and 10.";
     return res
       .status(400)
       .json({
         success: false,
-        message: "Invalid request data",
+        message,
         issues: error.issues,
       });
+  }
   let status = error.status || 502;
   if (status === 401 || status === 403) status = 503;
   if (error.name === "APIConnectionTimeoutError") status = 504;

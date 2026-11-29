@@ -19,10 +19,12 @@ const uid = new mongoose.Types.ObjectId(),
 const candidate = new mongoose.Types.ObjectId(),
   job = new mongoose.Types.ObjectId();
 process.env.JWT_SECRET = "integration-test-secret";
-const cookie = `hireflow_token=${jwt.sign({ userId: String(uid) }, process.env.JWT_SECRET)}`;
-function auth(role = "owner") {
+const cookieFor = (userId) =>
+  `hireflow_token=${jwt.sign({ userId: String(userId) }, process.env.JWT_SECRET)}`;
+const cookie = cookieFor(uid);
+function auth(role = "owner", userId = uid) {
   mock.method(User, "findById", async () => ({
-    _id: uid,
+    _id: userId,
     isActive: true,
     role: role === "candidate" ? role : "recruiter",
   }));
@@ -69,15 +71,12 @@ test("candidate and interviewer cannot run recruiting AI", async () => {
 });
 test("invalid comparisons and question counts return 400", async () => {
   auth();
-  assert.equal(
-    (
-      await request(app)
-        .post("/api/ai/screen")
-        .set("Cookie", cookie)
-        .send({ resumeText: "tiny", jobDescription: "tiny" })
-    ).status,
-    400,
-  );
+  const comparisonError = await request(app)
+    .post("/api/ai/screen")
+    .set("Cookie", cookie)
+    .send({ resumeText: "tiny", jobDescription: "tiny" });
+  assert.equal(comparisonError.status, 400);
+  assert.match(comparisonError.body.message, /candidate resume text/i);
   assert.equal(
     (
       await request(app)
@@ -87,6 +86,42 @@ test("invalid comparisons and question counts return 400", async () => {
     ).status,
     400,
   );
+});
+test("stored screening explains when a candidate resume has not been parsed", async () => {
+  const testUserId = new mongoose.Types.ObjectId();
+  auth("owner", testUserId);
+  mock.method(Candidate, "findOne", async () => ({
+    _id: candidate,
+    resumeText: "",
+  }));
+  mock.method(Job, "findOne", async () => ({
+    _id: job,
+    description: "A valid job description for screening",
+  }));
+  const r = await request(app)
+    .post("/api/ai/screen")
+    .set("Cookie", cookieFor(testUserId))
+    .send({ candidateId: String(candidate), jobId: String(job) });
+  assert.equal(r.status, 400);
+  assert.match(r.body.message, /upload and parse/i);
+});
+test("stored screening explains when a job description is too short", async () => {
+  const testUserId = new mongoose.Types.ObjectId();
+  auth("owner", testUserId);
+  mock.method(Candidate, "findOne", async () => ({
+    _id: candidate,
+    resumeText: "Readable resume text with enough detail.",
+  }));
+  mock.method(Job, "findOne", async () => ({
+    _id: job,
+    description: "Short",
+  }));
+  const r = await request(app)
+    .post("/api/ai/screen")
+    .set("Cookie", cookieFor(testUserId))
+    .send({ candidateId: String(candidate), jobId: String(job) });
+  assert.equal(r.status, 400);
+  assert.match(r.body.message, /job's description is too short/i);
 });
 test("missing key returns actionable 503 without affecting health", async () => {
   auth();
