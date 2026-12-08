@@ -56,6 +56,9 @@ export default function Home() {
   const navigate = useNavigate();
   const page = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    window.matchMedia("(max-width: 919px)").matches,
+  );
 
   const signOut = async () => {
     try {
@@ -82,6 +85,7 @@ export default function Home() {
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 920px)");
     const closeOnDesktop = (event) => {
+      setIsMobile(!event.matches);
       if (event.matches) {
         setMobileMenuOpen(false);
       }
@@ -91,6 +95,38 @@ export default function Home() {
     desktopQuery.addEventListener("change", closeOnDesktop);
     return () => desktopQuery.removeEventListener("change", closeOnDesktop);
   }, []);
+
+  const accountActions = (
+    <>
+      {user && (
+        <NotificationBell
+          canLoadNotifications={
+            Boolean(organization) || user.role === "candidate"
+          }
+        />
+      )}
+      <ThemeToggle />
+      {user ? (
+        <button
+          type="button"
+          aria-label="Sign out"
+          title="Sign out"
+          onClick={signOut}
+          className="landing-signout-button"
+        >
+          <LogOut size={16} />
+          <span>Sign out</span>
+        </button>
+      ) : (
+        <>
+          <Link to="/login">Sign in</Link>
+          <Link className="portal-button" to="/register">
+            Create account
+          </Link>
+        </>
+      )}
+    </>
+  );
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -158,12 +194,12 @@ export default function Home() {
         <Link
           to="/"
           aria-label="HireFlow home"
-          className="relative flex h-1 w-20 shrink-0 items-center justify-center gap-2 overflow-visible"
+          className="landing-brand relative flex h-12 w-auto shrink-0 items-center gap-2"
         >
           <img
             src={hireFlowWordmark}
             alt="HireFlow"
-            className="h-12 w-auto max-w-none object-contain pl-9"
+            className="h-9 w-9 shrink-0 object-contain"
           />
           <p className="brand-name">HireFlow</p>
         </Link>
@@ -174,54 +210,31 @@ export default function Home() {
           <a href="#faq">FAQ's</a>
           <a href="#contact">Contact</a>
         </nav>
-        <button
-          type="button"
-          className="landing-mobile-menu-toggle"
-          aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
-          aria-controls="landing-mobile-nav"
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-        <div className="portal-actions landing-actions">
-          {user && (
-            <NotificationBell
-              canLoadNotifications={
-                Boolean(organization) || user.role === "candidate"
-              }
-            />
+        <div className="landing-mobile-controls">
+          {isMobile && user && (
+            <Link
+              to="/dashboard"
+              aria-label={`${user.firstName || "User"} profile`}
+              className="landing-mobile-avatar"
+              title={user.firstName || "User"}
+            >
+              {(user.firstName || "U").charAt(0).toUpperCase()}
+            </Link>
           )}
-          <ThemeToggle />
-          {user ? (
-            <>
-              <Link
-                to="/dashboard"
-                aria-label={user.firstName || "User profile"}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-background"
-                title={user.firstName || "User"}
-              >
-                {(user.firstName || "U").charAt(0).toUpperCase()}
-              </Link>
-              <button
-                type="button"
-                aria-label="Sign out"
-                title="Sign out"
-                onClick={signOut}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-transparent text-text transition-opacity hover:bg-primary/5"
-              >
-                <LogOut size={16} />
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Sign in</Link>
-              <Link className="portal-button" to="/register">
-                Create account
-              </Link>
-            </>
-          )}
+          <button
+            type="button"
+            className="landing-mobile-menu-toggle"
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-controls="landing-mobile-nav"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
+        {!isMobile && (
+          <div className="portal-actions landing-actions">{accountActions}</div>
+        )}
       </header>
       {mobileMenuOpen && (
         <button
@@ -265,6 +278,11 @@ export default function Home() {
             Contact
           </a>
         </nav>
+        {isMobile && (
+          <div className="portal-actions landing-mobile-nav__actions">
+            {accountActions}
+          </div>
+        )}
       </aside>
       <main className="portal-page">
         <section id="home" className="home-hero">

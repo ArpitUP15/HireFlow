@@ -413,7 +413,7 @@ button:disabled {
   margin-left: auto;
   gap: 12px;
 }
-.landing-mobile-menu-toggle {
+.landing-navbar .landing-mobile-menu-toggle {
   display: none;
   min-width: 44px;
   min-height: 44px;
@@ -422,6 +422,35 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+}
+.landing-mobile-controls {
+  display: none;
+}
+.landing-mobile-avatar {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--background);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.landing-signout-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
   color: var(--text);
 }
 .landing-mobile-nav,
@@ -791,9 +820,21 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
     display: none;
   }
 
-  .landing-mobile-menu-toggle {
+  .landing-navbar .landing-mobile-controls {
     display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .landing-navbar .landing-mobile-menu-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .landing-actions {
+    display: none;
   }
 
   .landing-mobile-nav-backdrop {
@@ -885,6 +926,24 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
     outline: none;
   }
 
+  .landing-mobile-nav__actions {
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .landing-mobile-nav__actions > a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .landing-mobile-nav__actions > .portal-button {
+    justify-content: center;
+  }
+
   .landing-actions {
     gap: 8px;
   }
@@ -936,14 +995,24 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 
   .landing-navbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 10px;
   }
 
-  .landing-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
+  .landing-navbar .landing-mobile-controls {
+    grid-column: 2;
+    grid-row: 1;
     margin-left: 0;
+  }
+
+  .landing-brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .landing-brand .brand-name {
+    font-size: clamp(1.2rem, 5vw, 1.5rem);
   }
 
   .landing-page .home-hero {
