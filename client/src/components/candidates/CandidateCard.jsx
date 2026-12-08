@@ -12,7 +12,7 @@ const CandidateCard = ({ candidate, onView, onEdit, onDelete }) => {
         <div className="min-w-0">
           <button
             onClick={() => onView(candidate._id)}
-            className="text-lg font-bold hover:text-primary"
+            className="break-words text-left text-lg font-bold hover:text-primary"
           >
             {candidate.firstName} {candidate.lastName}
           </button>
@@ -24,15 +24,15 @@ const CandidateCard = ({ candidate, onView, onEdit, onDelete }) => {
       </div>
 
       <div className="mt-5 space-y-2 text-sm text-muted">
-        <div className="flex items-center gap-2">
-          <Mail size={16} />
-          {candidate.email}
+        <div className="flex min-w-0 items-start gap-2">
+          <Mail size={16} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-all">{candidate.email}</span>
         </div>
 
         {candidate.location && (
-          <div className="flex items-center gap-2">
-            <MapPin size={16} />
-            {candidate.location}
+          <div className="flex min-w-0 items-start gap-2">
+            <MapPin size={16} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 break-words">{candidate.location}</span>
           </div>
         )}
 
@@ -55,24 +55,24 @@ const CandidateCard = ({ candidate, onView, onEdit, onDelete }) => {
         </div>
       )}
 
-      <div className="mt-5 flex gap-2 border-t pt-5">
+      <div className="mt-5 flex flex-wrap gap-2 border-t pt-5">
         <button
           onClick={() => onView(candidate._id)}
-          className="rounded-lg bg-surface px-3 py-2 text-sm"
+          className="min-h-11 rounded-lg bg-surface px-3 py-2 text-sm"
         >
           View
         </button>
 
         <button
           onClick={() => onEdit(candidate._id)}
-          className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary"
+          className="min-h-11 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary"
         >
           Edit
         </button>
 
         <button
           onClick={() => onDelete(candidate._id)}
-          className="rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent-readable"
+          className="min-h-11 rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent-readable"
         >
           Delete
         </button>

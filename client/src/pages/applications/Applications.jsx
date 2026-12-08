@@ -143,7 +143,7 @@ const Applications = () => {
         {/* Search */}
 
         <div className="mt-8 flex flex-col gap-3 md:flex-row">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
@@ -167,7 +167,7 @@ const Applications = () => {
             onChange={(event) => {
               setStatus(event.target.value);
             }}
-            className="rounded-lg border border-border bg-surface/80 px-4 py-2.5 text-text"
+            className="w-full rounded-lg border border-border bg-surface/80 px-4 py-2.5 text-text md:w-auto"
           >
             <option value="" className="bg-surface text-text">
               All Statuses
@@ -215,7 +215,7 @@ const Applications = () => {
 
           <button
             onClick={loadApplications}
-            className="rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface"
+            className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface md:w-auto"
           >
             Search
           </button>

@@ -11,7 +11,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
       onClick={onClose}
     >
       <div
-        className="\n          w-full\n          max-w-lg\n          rounded-md\n          border border-border\n          bg-surface\n          text-text\n          shadow-2xl\n        "
+        className="\n          max-h-[calc(100dvh-2rem)]\n          w-full\n          max-w-lg\n          overflow-y-auto\n          rounded-md\n          border border-border\n          bg-surface\n          text-text\n          shadow-2xl\n        "
         onClick={(event) => event.stopPropagation()}
       >
         <div
@@ -20,21 +20,23 @@ const Modal = ({ isOpen, onClose, title, children }) => {
             items-center
             justify-between
             border-b
-            px-6
+            px-4
+            sm:px-6
             py-4
           "
         >
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="min-w-0 break-words text-lg font-semibold">{title}</h2>
 
           <button
             onClick={onClose}
-            className="\n              rounded-lg\n              p-2\n              text-muted\n              hover:bg-background\n            "
+            className="\n              min-h-11\n              min-w-11\n              rounded-lg\n              p-2\n              text-muted\n              hover:bg-background\n            "
+            aria-label="Close dialog"
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );

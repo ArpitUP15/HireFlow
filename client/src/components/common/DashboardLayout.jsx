@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Building2, Loader2, RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
@@ -8,16 +8,48 @@ import Navbar from "./Navbar";
 export default function DashboardLayout() {
   const [open, setOpen] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    window.matchMedia("(min-width: 1024px)").matches,
+  );
   const { user } = useAuth();
   const { organization, loading, error, loadOrganizations } =
     useOrganization();
   const location = useLocation();
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const updateViewport = (event) => {
+      setIsDesktop(event.matches);
+      if (event.matches) {
+        setOpen(false);
+      }
+    };
+
+    desktopQuery.addEventListener("change", updateViewport);
+    return () => desktopQuery.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!open || isDesktop) {
+      return undefined;
+    }
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isDesktop, open]);
+
   const toggleSidebar = () => {
-    if (window.matchMedia("(min-width: 1024px)").matches) {
+    if (isDesktop) {
       setSidebarVisible((visible) => !visible);
       return;
     }
-    setOpen(true);
+    setOpen((visible) => !visible);
   };
   if (user.role !== "candidate" && user.role !== "admin") {
     if (loading) {
@@ -104,6 +136,7 @@ export default function DashboardLayout() {
       <Sidebar
         isOpen={open}
         isVisible={sidebarVisible}
+        isDesktop={isDesktop}
         onClose={() => setOpen(false)}
       />
       <div
@@ -114,6 +147,8 @@ export default function DashboardLayout() {
         <Navbar
           onMenu={toggleSidebar}
           sidebarVisible={sidebarVisible}
+          isDesktop={isDesktop}
+          isMenuOpen={open}
         />
         <main>
           <Outlet key={organization?._id || user._id} />

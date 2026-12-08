@@ -5,7 +5,12 @@ import { useAuth } from "../../context/useAuth";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
 import { useOrganization } from "../../context/useOrganization";
-export default function Navbar({ onMenu, sidebarVisible }) {
+export default function Navbar({
+  onMenu,
+  sidebarVisible,
+  isDesktop,
+  isMenuOpen,
+}) {
   const { user, logout } = useAuth();
   const { organization } = useOrganization();
   const navigate = useNavigate();
@@ -22,9 +27,26 @@ export default function Navbar({ onMenu, sidebarVisible }) {
     <header className="workspace-navbar">
       <button
         type="button"
-        aria-label={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
-        aria-expanded={sidebarVisible}
-        title={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
+        aria-label={
+          isDesktop
+            ? sidebarVisible
+              ? "Hide sidebar"
+              : "Show sidebar"
+            : isMenuOpen
+              ? "Close navigation"
+              : "Open navigation"
+        }
+        aria-controls="workspace-sidebar"
+        aria-expanded={isDesktop ? sidebarVisible : isMenuOpen}
+        title={
+          isDesktop
+            ? sidebarVisible
+              ? "Hide sidebar"
+              : "Show sidebar"
+            : isMenuOpen
+              ? "Close navigation"
+              : "Open navigation"
+        }
         onClick={onMenu}
       >
         <Menu size={22} />

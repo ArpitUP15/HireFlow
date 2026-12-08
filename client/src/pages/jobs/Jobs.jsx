@@ -94,8 +94,8 @@ const Jobs = () => {
           </button>
         </div>
 
-        <div className="mt-8 flex gap-3">
-          <div className="relative flex-1">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
@@ -116,7 +116,7 @@ const Jobs = () => {
 
           <button
             onClick={loadJobs}
-            className="rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface"
+            className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface sm:w-auto"
           >
             Search
           </button>

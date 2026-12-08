@@ -435,6 +435,11 @@ button:disabled {
   display: inline-flex;
   gap: 20px;
   align-items: center;
+  min-height: 44px;
+}
+.workspace-sidebar {
+  height: 100vh;
+  height: 100dvh;
 }
 .workspace-navbar .lg\:hidden {
   display: inline-flex;
@@ -472,7 +477,9 @@ button:disabled {
   position: absolute;
   top: 36px;
   right: 0;
-  width: min(330px, 80vw);
+  width: min(330px, calc(100vw - 2rem));
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
   z-index: 60;
   padding: 20px;
   background: var(--surface);
@@ -481,11 +488,12 @@ button:disabled {
 }
 .notification-menu button {
   display: flex;
-  flex-direction:row;
-  align-items: start;
+  flex-direction: column;
+  align-items: flex-start;
   text-align: left;
   margin-top: 14px;
   width: 100%;
+  overflow-wrap: anywhere;
 }
 .legal-page {
   max-width: 900px;
@@ -978,4 +986,145 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   .contact-form {
     padding: 22px;
   }
+}
+
+/* Shared workspace sizing for routed pages and narrow viewports. */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+}
+
+main {
+  min-width: 0;
+}
+
+main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.workspace-navbar {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.workspace-navbar > span {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-navbar .portal-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.workspace-navbar > p[role="alert"] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+button {
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .workspace-navbar {
+    gap: 12px;
+  }
+
+  .portal-page {
+    gap: 24px;
+  }
+
+  .portal-page > section:not(.home-hero),
+  .portal-profile-layout > div,
+  .portal-profile-layout > form,
+  .portal-profile-layout > aside {
+    padding: 20px;
+  }
+
+  .portal-pagination {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-navbar {
+    gap: 8px 10px;
+    padding: 12px 14px;
+  }
+
+  .workspace-navbar > span {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .workspace-navbar .portal-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .portal-page {
+    padding: 20px 14px;
+  }
+
+  .portal-page > section:not(.home-hero),
+  .portal-profile-layout > div,
+  .portal-profile-layout > form,
+  .portal-profile-layout > aside {
+    padding: 16px;
+  }
+
+  .portal-modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+  }
+
+  .portal-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [class~="grid-cols-2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notification-menu {
+    padding: 16px;
+  }
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+
+input,
+select {
+  min-height: 44px;
+}
+
+.workspace-navbar > button:first-child {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.workspace-navbar .notification-trigger {
+  width: 44px;
+  height: 44px;
 }

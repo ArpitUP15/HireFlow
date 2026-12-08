@@ -97,7 +97,7 @@ function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 text-text">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-text sm:px-6">
       <div className="w-full max-w-md">
         {/* =========================================
             HEADER
@@ -109,7 +109,7 @@ function Login() {
             <span className="text-primary">Flow</span>
           </Link>
 
-          <h1 className="mt-8 text-3xl font-bold">Welcome back</h1>
+          <h1 className="mt-8 text-2xl font-bold sm:text-3xl">Welcome back</h1>
 
           <p className="mt-2 text-muted">Sign in to your HireFlow account</p>
         </div>
@@ -121,7 +121,7 @@ function Login() {
         <form
           onSubmit={handleSubmit}
 
-          className="rounded-2xl border border-border bg-surface/70 p-8 shadow-2xl"
+          className="rounded-2xl border border-border bg-surface/70 p-5 shadow-2xl sm:p-8"
         >
           {/* ERROR */}
 

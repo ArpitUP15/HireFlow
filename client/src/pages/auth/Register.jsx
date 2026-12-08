@@ -140,7 +140,7 @@ function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-10 text-text">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-text sm:px-6 sm:py-10">
       <div className="w-full max-w-lg">
         {/* =========================================
             HEADER
@@ -152,7 +152,7 @@ function Register() {
             <span className="text-primary">Flow</span>
           </Link>
 
-          <h1 className="mt-8 text-3xl font-bold">Create your account</h1>
+          <h1 className="mt-8 text-2xl font-bold sm:text-3xl">Create your account</h1>
 
           <p className="mt-2 text-muted">Join the future of recruitment</p>
         </div>
@@ -164,7 +164,7 @@ function Register() {
         <form
           onSubmit={handleSubmit}
 
-          className="rounded-2xl border border-border bg-surface/70 p-8 shadow-2xl backdrop-blur"
+          className="rounded-2xl border border-border bg-surface/70 p-5 shadow-2xl backdrop-blur sm:p-8"
         >
           {/* =======================================
               ERROR

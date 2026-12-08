@@ -49,7 +49,7 @@ const Candidates = () => {
   };
 
   return (
-    <div className="min-h-screen    text-text p-6 lg:p-8 bg-background">
+    <div className="min-h-screen bg-background p-4 text-text sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div>
@@ -69,8 +69,8 @@ const Candidates = () => {
           </button>
         </div>
 
-        <div className="mt-8 flex gap-3">
-          <div className="relative flex-1">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
@@ -85,13 +85,13 @@ const Candidates = () => {
                 }
               }}
               placeholder="Search by name, email or skill..."
-              className="w-full rounded-lg border border-border    py-2.5 pl-10 pr-4 outline-none"
+              className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-4 outline-none"
             />
           </div>
 
           <button
             onClick={loadCandidates}
-            className="rounded-lg bg-surface px-5 py-2.5 font-medium text-text"
+            className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text sm:w-auto"
           >
             Search
           </button>

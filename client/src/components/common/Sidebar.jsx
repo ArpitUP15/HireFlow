@@ -67,7 +67,8 @@ const navigationItems = [
   },
 ];
 
-const Sidebar = ({ isOpen, isVisible, onClose }) => {
+const Sidebar = ({ isOpen, isVisible, isDesktop, onClose }) => {
+  const isHidden = isDesktop ? !isVisible : !isOpen;
   const { user } = useAuth();
   const { organization, hasPermission, hasRole } = useOrganization();
   const permissions = {
@@ -127,7 +128,9 @@ const Sidebar = ({ isOpen, isVisible, onClose }) => {
     <>
       {/* Mobile Overlay */}
       {isOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close navigation"
           className="fixed inset-0 z-40 bg-overlay/60 lg:hidden"
           onClick={onClose}
         />
@@ -135,13 +138,16 @@ const Sidebar = ({ isOpen, isVisible, onClose }) => {
 
       {/* Sidebar */}
       <aside
+        id="workspace-sidebar"
+        aria-hidden={isHidden}
+        inert={isHidden}
         className={`
           fixed
           left-0
           top-0
           z-50
           flex
-          h-screen
+          workspace-sidebar
           w-64
           flex-col
           border-r
@@ -173,7 +179,7 @@ const Sidebar = ({ isOpen, isVisible, onClose }) => {
             aria-label="Close navigation"
             title="Close navigation"
             onClick={onClose}
-            className="rounded-lg p-2 text-muted transition-opacity hover:bg-primary/5 hover:text-text lg:hidden"
+            className="min-h-11 min-w-11 rounded-lg p-2 text-muted transition-opacity hover:bg-primary/5 hover:text-text lg:hidden"
           >
             <X size={22} />
           </button>

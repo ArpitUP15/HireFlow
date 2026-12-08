@@ -6,10 +6,10 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
   return (
     <div className="rounded-2xl border border-border bg-surface/90 p-6 shadow-sm transition-opacity hover:border-border hover:shadow-lg">
       <div className="flex items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <button
             onClick={() => onView(job._id)}
-            className="text-left text-xl font-bold text-text hover:text-primary"
+            className="break-words text-left text-xl font-bold text-text hover:text-primary"
           >
             {job.title}
           </button>
@@ -21,6 +21,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
 
         <span
           className={`
+            shrink-0
             rounded-full
             px-3
             py-1
@@ -73,14 +74,14 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
       <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-5">
         <button
           onClick={() => onView(job._id)}
-          className="rounded-lg bg-surface-hover px-3 py-2 text-sm font-medium text-text hover:bg-surface-hover"
+          className="min-h-11 rounded-lg bg-surface-hover px-3 py-2 text-sm font-medium text-text hover:bg-surface-hover"
         >
           View
         </button>
 
         <button
           onClick={() => onEdit(job._id)}
-          className="rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/20"
+          className="min-h-11 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/20"
         >
           Edit
         </button>
@@ -91,7 +92,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
               ? (window.location.href = "/applications/create")
               : onView(job._id)
           }
-          className={`rounded-lg px-3 py-2 text-sm font-medium ${
+          className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium ${
             isPublished
               ? "   text-text shadow-lg shadow-primary/30   bg-background"
               : "bg-surface-hover text-muted"
@@ -103,7 +104,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
         {job.status === "draft" && (
           <button
             onClick={() => onPublish(job._id)}
-            className="rounded-lg bg-secondary/10 px-3 py-2 text-sm font-medium text-secondary-readable hover:bg-secondary/20"
+            className="min-h-11 rounded-lg bg-secondary/10 px-3 py-2 text-sm font-medium text-secondary-readable hover:bg-secondary/20"
           >
             Publish
           </button>
@@ -112,7 +113,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
         {job.status === "published" && (
           <button
             onClick={() => onClose(job._id)}
-            className="rounded-lg bg-accent/10 px-3 py-2 text-sm font-medium text-accent-readable hover:bg-accent/20"
+            className="min-h-11 rounded-lg bg-accent/10 px-3 py-2 text-sm font-medium text-accent-readable hover:bg-accent/20"
           >
             Close
           </button>
@@ -120,7 +121,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
 
         <button
           onClick={() => onDelete(job._id)}
-          className="rounded-lg bg-accent/10 px-3 py-2 text-sm font-medium text-accent-readable hover:bg-accent/20"
+          className="min-h-11 rounded-lg bg-accent/10 px-3 py-2 text-sm font-medium text-accent-readable hover:bg-accent/20"
         >
           Delete
         </button>
