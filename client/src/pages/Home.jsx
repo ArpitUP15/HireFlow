@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   UserRound,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { useOrganization } from "../context/useOrganization";
@@ -53,6 +55,7 @@ export default function Home() {
   const { organization } = useOrganization();
   const navigate = useNavigate();
   const page = useRef(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const signOut = async () => {
     try {
@@ -75,6 +78,34 @@ export default function Home() {
 
     return () => window.removeEventListener("scroll", applyNavState);
   }, []);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 920px)");
+    const closeOnDesktop = (event) => {
+      if (event.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    closeOnDesktop(desktopQuery);
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    return () => desktopQuery.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return undefined;
+    }
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (
@@ -143,6 +174,16 @@ export default function Home() {
           <a href="#faq">FAQ's</a>
           <a href="#contact">Contact</a>
         </nav>
+        <button
+          type="button"
+          className="landing-mobile-menu-toggle"
+          aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls="landing-mobile-nav"
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
         <div className="portal-actions landing-actions">
           {user && (
             <NotificationBell
@@ -182,6 +223,49 @@ export default function Home() {
           )}
         </div>
       </header>
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="landing-mobile-nav-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      <aside
+        id="landing-mobile-nav"
+        className={`landing-mobile-nav${mobileMenuOpen ? " is-open" : ""}`}
+        aria-label="Mobile navigation"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+      >
+        <div className="landing-mobile-nav__header">
+          <span>Explore HireFlow</span>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <X size={21} />
+          </button>
+        </div>
+        <nav aria-label="Mobile main navigation">
+          <a href="#home" onClick={() => setMobileMenuOpen(false)}>
+            Home
+          </a>
+          <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+            Dashboard
+          </Link>
+          <a href="#features" onClick={() => setMobileMenuOpen(false)}>
+            Features
+          </a>
+          <a href="#faq" onClick={() => setMobileMenuOpen(false)}>
+            FAQ&apos;s
+          </a>
+          <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
+            Contact
+          </a>
+        </nav>
+      </aside>
       <main className="portal-page">
         <section id="home" className="home-hero">
           <p className="eyebrow">RECRUITMENT AND HR MANAGEMENT</p>
