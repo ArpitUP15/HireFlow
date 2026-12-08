@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import CandidateForm from "../../components/candidates/CandidateForm";
 
 import { createCandidate } from "../../services/candidateService";
 
 const CreateCandidate = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState("");
@@ -16,7 +18,7 @@ const CreateCandidate = () => {
 
       await createCandidate(candidateData);
 
-      window.location.href = "/candidates";
+      navigate("/candidates");
     } catch (error) {
       setError(error.response?.data?.message || "Unable to create candidate");
     } finally {

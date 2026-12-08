@@ -1,5 +1,7 @@
 import api from "./api";
 
+let myOrganizationsRequest;
+
 // =====================================================
 // CREATE ORGANIZATION
 // =====================================================
@@ -15,9 +17,20 @@ export const createOrganization = async (organizationData) => {
 // =====================================================
 
 export const getMyOrganizations = async () => {
-  const response = await api.get("/organizations/my");
+  if (!myOrganizationsRequest) {
+    myOrganizationsRequest = api
+      .get("/organizations/my")
+      .then((response) => response.data);
+  }
 
-  return response.data;
+  const request = myOrganizationsRequest;
+  try {
+    return await request;
+  } finally {
+    if (myOrganizationsRequest === request) {
+      myOrganizationsRequest = null;
+    }
+  }
 };
 
 // =====================================================

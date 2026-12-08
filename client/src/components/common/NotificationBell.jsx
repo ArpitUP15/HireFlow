@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
@@ -10,40 +10,49 @@ export default function NotificationBell({
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
+  const loadingRequest = useRef(null);
   const hasUnread = items.some((notification) => !notification.read);
 
   const loadNotifications = useCallback(async () => {
+    if (loadingRequest.current) {
+      return loadingRequest.current;
+    }
+
+    const request = (async () => {
+      try {
+        const [organizationResponse, invitationResponse] = await Promise.all([
+          canLoadNotifications
+            ? api.get("/notifications")
+            : Promise.resolve({ data: { notifications: [] } }),
+          api.get("/notifications/invitations"),
+        ]);
+        setItems(
+          [
+            ...(organizationResponse.data.notifications || []),
+            ...(invitationResponse.data.notifications || []),
+          ].sort(
+            (left, right) =>
+              new Date(right.createdAt) - new Date(left.createdAt),
+          ),
+        );
+        setError("");
+      } catch {
+        setError("Could not load notifications");
+      }
+    })();
+
+    loadingRequest.current = request;
     try {
-      const [organizationResponse, invitationResponse] = await Promise.all([
-        canLoadNotifications
-          ? api.get("/notifications")
-          : Promise.resolve({ data: { notifications: [] } }),
-        api.get("/notifications/invitations"),
-      ]);
-      setItems(
-        [
-          ...(organizationResponse.data.notifications || []),
-          ...(invitationResponse.data.notifications || []),
-        ].sort(
-          (left, right) =>
-            new Date(right.createdAt) - new Date(left.createdAt),
-        ),
-      );
-      setError("");
-    } catch {
-      setError("Could not load notifications");
+      await request;
+    } finally {
+      if (loadingRequest.current === request) {
+        loadingRequest.current = null;
+      }
     }
   }, [canLoadNotifications]);
 
   useEffect(() => {
-    const initialLoad = window.setTimeout(() => {
-      void loadNotifications();
-    }, 0);
-    const interval = window.setInterval(loadNotifications, 15000);
-    return () => {
-      window.clearTimeout(initialLoad);
-      window.clearInterval(interval);
-    };
+    void loadNotifications();
   }, [loadNotifications]);
 
   const toggle = () => {

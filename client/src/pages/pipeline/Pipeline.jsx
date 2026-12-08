@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BriefcaseBusiness,
@@ -54,7 +54,10 @@ const Pipeline = () => {
   const [updatingId, setUpdatingId] = useState(null);
   const [error, setError] = useState("");
 
-  const loadApplications = async ({ showLoader = true } = {}) => {
+  const loadApplications = useCallback(async ({
+    showLoader = true,
+    signal,
+  } = {}) => {
     try {
       if (showLoader) {
         setLoading(true);
@@ -64,31 +67,37 @@ const Pipeline = () => {
 
       setError("");
 
-      const response = await getApplications();
+      const response = await getApplications({ summary: true }, signal);
 
       setApplications(
         Array.isArray(response?.applications) ? response.applications : [],
       );
     } catch (err) {
-      console.error("Failed to load applications:", err);
-
-      setError(
-        err?.response?.data?.message || "Failed to load recruitment pipeline.",
-      );
+      if (!signal?.aborted) {
+        console.error("Failed to load applications:", err);
+        setError(
+          err?.response?.data?.message ||
+            "Failed to load recruitment pipeline.",
+        );
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
-    getApplications()
-      .then((d) => setApplications(d.applications || []))
-      .catch((e) =>
-        setError(e.response?.data?.message || "Could not load pipeline"),
-      )
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadApplications({ signal: controller.signal });
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadApplications]);
 
   const groupedApplications = useMemo(() => {
     const grouped = {};

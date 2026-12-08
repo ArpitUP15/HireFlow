@@ -1,6 +1,8 @@
 import { MapPin, BriefcaseBusiness, Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
+  const navigate = useNavigate();
   const isPublished = job.status === "published";
 
   return (
@@ -89,7 +91,7 @@ const JobCard = ({ job, onEdit, onDelete, onPublish, onClose, onView }) => {
         <button
           onClick={() =>
             isPublished
-              ? (window.location.href = "/applications/create")
+            ? navigate("/applications/create")
               : onView(job._id)
           }
           className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium ${

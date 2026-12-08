@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { Plus, Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import JobCard from "../../components/jobs/JobCard";
 
@@ -12,32 +13,51 @@ import {
 } from "../../services/jobService";
 
 const Jobs = () => {
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [error, setError] = useState("");
 
-  const loadJobs = useCallback(async () => {
+  const loadJobs = useCallback(async (signal) => {
     try {
-      const data = await getJobs({
-        search,
-      });
+      setLoading(true);
+      setError("");
+      const data = await getJobs({ search, summary: true }, signal);
 
       setJobs(data.jobs || []);
     } catch (error) {
-      console.error(error);
+      if (!signal?.aborted) {
+        console.error(error);
+        setError(error.response?.data?.message || "Unable to load jobs.");
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [search]);
 
+  const applySearch = () => {
+    const nextSearch = searchInput.trim();
+    if (nextSearch === search) {
+      void loadJobs();
+      return;
+    }
+    setSearch(nextSearch);
+  };
+
   useEffect(() => {
-    getJobs({ search })
-      .then((d) => setJobs(d.jobs || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [search]);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadJobs(controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadJobs]);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this job?")) {
@@ -86,7 +106,7 @@ const Jobs = () => {
           </div>
 
           <button
-            onClick={() => (window.location.href = "/jobs/create")}
+            onClick={() => navigate("/jobs/create")}
             className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-background transition-opacity hover:bg-primary/90"
           >
             <Plus size={18} />
@@ -102,11 +122,12 @@ const Jobs = () => {
             />
 
             <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
-                  loadJobs();
+                  event.preventDefault();
+                  applySearch();
                 }
               }}
               placeholder="Search jobs..."
@@ -115,14 +136,18 @@ const Jobs = () => {
           </div>
 
           <button
-            onClick={loadJobs}
+            onClick={applySearch}
             className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface sm:w-auto"
           >
             Search
           </button>
         </div>
 
-        {loading ? (
+        {error ? (
+          <div role="alert" className="mt-8 rounded-xl border border-accent/30 bg-accent/10 p-4 text-accent-readable">
+            {error}
+          </div>
+        ) : loading ? (
           <div className="py-20 text-center text-muted">Loading jobs...</div>
         ) : jobs.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-border bg-surface/40 py-20 text-center">
@@ -138,8 +163,8 @@ const Jobs = () => {
               <JobCard
                 key={job._id}
                 job={job}
-                onView={(id) => (window.location.href = `/jobs/${id}`)}
-                onEdit={(id) => (window.location.href = `/jobs/${id}/edit`)}
+                onView={(id) => navigate(`/jobs/${id}`)}
+                onEdit={(id) => navigate(`/jobs/${id}/edit`)}
                 onDelete={handleDelete}
                 onPublish={handlePublish}
                 onClose={handleClose}

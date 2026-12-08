@@ -153,15 +153,23 @@ const getCandidates = async (
       ];
     }
 
+    const candidateQuery = Candidate.find(filter);
+    if (req.query.summary === "true") {
+      candidateQuery.select(
+        "-resumeText -parsedResume -resume -aiScreening",
+      );
+    }
+
     const candidates =
-      await Candidate.find(filter)
+      await candidateQuery
         .populate(
           "createdBy",
           "firstName lastName"
         )
         .sort({
           createdAt: -1,
-        });
+        })
+        .lean();
 
     res.status(200).json({
       candidates,

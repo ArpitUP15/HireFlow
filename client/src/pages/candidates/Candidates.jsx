@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
 import CandidateCard from "../../components/candidates/CandidateCard";
 import {
@@ -7,32 +8,51 @@ import {
 } from "../../services/candidateService";
 
 const Candidates = () => {
+  const navigate = useNavigate();
   const [candidates, setCandidates] = useState([]);
 
   const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const loadCandidates = useCallback(async () => {
+  const loadCandidates = useCallback(async (signal) => {
     try {
-      const data = await getCandidates({
-        search,
-      });
+      setLoading(true);
+      setError("");
+      const data = await getCandidates({ search, summary: true }, signal);
 
       setCandidates(data.candidates || []);
     } catch (error) {
-      console.error(error);
+      if (!signal?.aborted) {
+        console.error(error);
+        setError(error.response?.data?.message || "Unable to load candidates.");
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [search]);
 
+  const applySearch = () => {
+    const nextSearch = searchInput.trim();
+    if (nextSearch === search) {
+      void loadCandidates();
+      return;
+    }
+    setSearch(nextSearch);
+  };
+
   useEffect(() => {
-    getCandidates({ search })
-      .then((d) => setCandidates(d.candidates || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [search]);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadCandidates(controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadCandidates]);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this candidate?")) {
@@ -61,7 +81,7 @@ const Candidates = () => {
           </div>
 
           <button
-            onClick={() => (window.location.href = "/candidates/create")}
+            onClick={() => navigate("/candidates/create")}
             className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-background hover:bg-primary/90"
           >
             <Plus size={18} />
@@ -77,11 +97,12 @@ const Candidates = () => {
             />
 
             <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
-                  loadCandidates();
+                  event.preventDefault();
+                  applySearch();
                 }
               }}
               placeholder="Search by name, email or skill..."
@@ -90,14 +111,18 @@ const Candidates = () => {
           </div>
 
           <button
-            onClick={loadCandidates}
+            onClick={applySearch}
             className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text sm:w-auto"
           >
             Search
           </button>
         </div>
 
-        {loading ? (
+        {error ? (
+          <div role="alert" className="mt-8 rounded-xl border border-accent/30 bg-accent/10 p-4 text-accent-readable">
+            {error}
+          </div>
+        ) : loading ? (
           <div className="py-20 text-center text-muted">
             Loading candidates...
           </div>
@@ -113,10 +138,8 @@ const Candidates = () => {
               <CandidateCard
                 key={candidate._id}
                 candidate={candidate}
-                onView={(id) => (window.location.href = `/candidates/${id}`)}
-                onEdit={(id) =>
-                  (window.location.href = `/candidates/${id}/edit`)
-                }
+                onView={(id) => navigate(`/candidates/${id}`)}
+                onEdit={(id) => navigate(`/candidates/${id}/edit`)}
                 onDelete={handleDelete}
               />
             ))}

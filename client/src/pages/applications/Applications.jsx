@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Plus, Search } from "lucide-react";
 
@@ -12,32 +13,43 @@ import {
 } from "../../services/applicationService";
 
 const Applications = () => {
+  const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
 
   const [pipeline, setPipeline] = useState([]);
 
   const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
 
   const [status, setStatus] = useState("");
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const loadApplications = useCallback(async () => {
+  const loadApplications = useCallback(async (signal) => {
     try {
+      setLoading(true);
+      setError("");
       const data = await getApplications({
         search,
         status,
-      });
+        summary: true,
+      }, signal);
 
       setApplications(data.applications || []);
     } catch (error) {
-      console.error(error);
+      if (!signal?.aborted) {
+        console.error(error);
+        setError(
+          error.response?.data?.message || "Unable to load applications.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [search, status]);
 
-  const loadPipeline = async () => {
+  const loadPipeline = useCallback(async () => {
     try {
       const data = await getRecruitmentPipeline();
 
@@ -50,31 +62,40 @@ const Applications = () => {
     } catch (error) {
       console.error(error);
     }
+  }, []);
+
+  const applySearch = () => {
+    const nextSearch = searchInput.trim();
+    if (nextSearch === search) {
+      void loadApplications();
+      return;
+    }
+    setSearch(nextSearch);
   };
 
   useEffect(() => {
-    getApplications({ search, status })
-      .then((d) => setApplications(d.applications || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-    getRecruitmentPipeline()
-      .then((d) =>
-        setPipeline(
-          Object.entries(d.pipeline || {}).map(([status, count]) => ({
-            status,
-            count,
-          })),
-        ),
-      )
-      .catch(console.error);
-  }, [search, status]);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadApplications(controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadApplications]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadPipeline();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadPipeline]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
       await updateApplicationStatus(id, newStatus);
 
-      await loadApplications();
-      await loadPipeline();
+      await Promise.all([loadApplications(), loadPipeline()]);
     } catch (error) {
       alert(error.response?.data?.message || "Failed to update status");
     }
@@ -88,8 +109,7 @@ const Applications = () => {
     try {
       await deleteApplication(id);
 
-      await loadApplications();
-      await loadPipeline();
+      await Promise.all([loadApplications(), loadPipeline()]);
     } catch (error) {
       alert(error.response?.data?.message || "Failed to delete application");
     }
@@ -110,7 +130,7 @@ const Applications = () => {
           </div>
 
           <button
-            onClick={() => (window.location.href = "/applications/create")}
+            onClick={() => navigate("/applications/create")}
             className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-background transition-opacity hover:bg-primary/90"
           >
             <Plus size={18} />
@@ -150,11 +170,12 @@ const Applications = () => {
             />
 
             <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
-                  loadApplications();
+                  event.preventDefault();
+                  applySearch();
                 }
               }}
               placeholder="Search candidate or job..."
@@ -214,7 +235,7 @@ const Applications = () => {
           </select>
 
           <button
-            onClick={loadApplications}
+            onClick={applySearch}
             className="min-h-11 w-full rounded-lg bg-surface px-5 py-2.5 font-medium text-text transition-opacity hover:bg-surface md:w-auto"
           >
             Search
@@ -223,7 +244,11 @@ const Applications = () => {
 
         {/* Applications */}
 
-        {loading ? (
+        {error ? (
+          <div role="alert" className="mt-8 rounded-xl border border-accent/30 bg-accent/10 p-4 text-accent-readable">
+            {error}
+          </div>
+        ) : loading ? (
           <div className="py-20 text-center text-muted">
             Loading applications...
           </div>
@@ -241,7 +266,7 @@ const Applications = () => {
               <ApplicationCard
                 key={application._id}
                 application={application}
-                onView={(id) => (window.location.href = `/applications/${id}`)}
+                onView={(id) => navigate(`/applications/${id}`)}
                 onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
               />

@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import JobForm from "../../components/jobs/JobForm";
 import { createJob } from "../../services/jobService";
 const CreateJob = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -12,7 +14,7 @@ const CreateJob = () => {
 
       await createJob(jobData);
 
-      window.location.href = "/jobs";
+      navigate("/jobs");
     } catch (error) {
       setError(error.response?.data?.message || "Unable to create job");
     } finally {

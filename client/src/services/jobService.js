@@ -1,8 +1,9 @@
 import api from "./api";
 
-export const getJobs = async (params = {}) => {
+export const getJobs = async (params = {}, signal) => {
   const response = await api.get("/jobs", {
     params,
+    signal,
   });
 
   return response.data;

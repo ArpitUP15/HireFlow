@@ -189,8 +189,15 @@ export const getApplications =
           candidate;
       }
 
+      const applicationQuery = Application.find(filter);
+      if (req.query.summary === "true") {
+        applicationQuery.select(
+          "-statusHistory -recruiterNotes -coverLetter",
+        );
+      }
+
       const applications =
-        await Application.find(filter)
+        await applicationQuery
           .populate(
             "job",
             "title department location status"
@@ -205,7 +212,8 @@ export const getApplications =
           )
           .sort({
             createdAt: -1,
-          });
+          })
+          .lean();
 
       let filteredApplications =
         applications;

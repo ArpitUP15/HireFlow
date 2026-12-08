@@ -41,36 +41,12 @@ export const OrganizationProvider = ({ children }) => {
     }
   }, [userId, isStaff]);
   useEffect(() => {
-    let cancelled = false;
-    if (!userId || !isStaff) return;
-    getMyOrganizations()
-      .then((data) => {
-        if (cancelled) return;
-        const list = (data.organizations || []).filter((m) => m.organization);
-        const stored = localStorage.getItem("currentOrganizationId");
-        const selected =
-          list.find((m) => m.organization._id === stored) || list[0] || null;
-        if (selected)
-          localStorage.setItem(
-            "currentOrganizationId",
-            selected.organization._id,
-          );
-        else localStorage.removeItem("currentOrganizationId");
-        setState({ userId, list, selected, error: "" });
-      })
-      .catch((e) => {
-        if (!cancelled)
-          setState({
-            userId,
-            list: [],
-            selected: null,
-            error: e.response?.data?.message || "Could not load organization",
-          });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, isStaff]);
+    if (!userId || !isStaff) return undefined;
+    const timer = window.setTimeout(() => {
+      void loadOrganizations();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadOrganizations, userId, isStaff]);
   const valid = isStaff && state.userId === userId;
   const membership = valid ? state.selected : null;
   const selectOrganization = (id) => {

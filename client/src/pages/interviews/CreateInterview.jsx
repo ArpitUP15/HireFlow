@@ -12,7 +12,7 @@ export default function CreateInterview() {
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     Promise.all([
-      getApplications(),
+      getApplications({ summary: true }),
       getMembers(),
       Promise.resolve({ interview: null }),
     ])

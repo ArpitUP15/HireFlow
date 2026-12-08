@@ -76,17 +76,23 @@ export const getDashboardAnalytics =
         organizationId
       );
 
-      /*
-      |--------------------------------------------------------------------------
-      | Basic Counts
-      |--------------------------------------------------------------------------
-      */
+      const pipelineStatuses = [
+        "applied",
+        "screening",
+        "shortlisted",
+        "interview",
+        "selected",
+        "rejected",
+      ];
 
       const [
         totalJobs,
         activeJobs,
         totalCandidates,
         totalApplications,
+        pipelineAggregation,
+        recentApplications,
+        jobStatistics,
       ] = await Promise.all([
         Job.countDocuments({
           organization: organizationId,
@@ -104,25 +110,8 @@ export const getDashboardAnalytics =
         Application.countDocuments({
           organization: organizationId,
         }),
-      ]);
 
-      /*
-      |--------------------------------------------------------------------------
-      | Application Pipeline
-      |--------------------------------------------------------------------------
-      */
-
-      const pipelineStatuses = [
-        "applied",
-        "screening",
-        "shortlisted",
-        "interview",
-        "selected",
-        "rejected",
-      ];
-
-      const pipelineAggregation =
-        await Application.aggregate([
+        Application.aggregate([
           {
             $match: {
               organization:
@@ -140,31 +129,9 @@ export const getDashboardAnalytics =
               },
             },
           },
-        ]);
+        ]),
 
-      const pipeline = {};
-
-      pipelineStatuses.forEach(
-        (status) => {
-          const result =
-            pipelineAggregation.find(
-              (item) =>
-                item._id === status
-            );
-
-          pipeline[status] =
-            result?.count || 0;
-        }
-      );
-
-      /*
-      |--------------------------------------------------------------------------
-      | Recent Applications
-      |--------------------------------------------------------------------------
-      */
-
-      const recentApplications =
-        await Application.find({
+        Application.find({
           organization: organizationId,
         })
           .populate(
@@ -179,16 +146,9 @@ export const getDashboardAnalytics =
             createdAt: -1,
           })
           .limit(10)
-          .lean();
+          .lean(),
 
-      /*
-      |--------------------------------------------------------------------------
-      | Job Statistics
-      |--------------------------------------------------------------------------
-      */
-
-      const jobStatistics =
-        await Application.aggregate([
+        Application.aggregate([
           {
             $match: {
               organization:
@@ -257,7 +217,23 @@ export const getDashboardAnalytics =
               selected: 1,
             },
           },
-        ]);
+        ]),
+      ]);
+
+      const pipeline = {};
+
+      pipelineStatuses.forEach(
+        (status) => {
+          const result =
+            pipelineAggregation.find(
+              (item) =>
+                item._id === status
+            );
+
+          pipeline[status] =
+            result?.count || 0;
+        }
+      );
 
       /*
       |--------------------------------------------------------------------------

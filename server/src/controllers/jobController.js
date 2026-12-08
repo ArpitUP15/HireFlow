@@ -105,14 +105,20 @@ const getJobs = async (req, res) => {
       ];
     }
 
-    const jobs = await Job.find(filter)
+    const jobQuery = Job.find(filter);
+    if (req.query.summary === "true") {
+      jobQuery.select("-description -requirements -responsibilities");
+    }
+
+    const jobs = await jobQuery
       .populate(
         "createdBy",
         "firstName lastName email"
       )
       .sort({
         createdAt: -1,
-      });
+      })
+      .lean();
 
     res.status(200).json({
       success: true,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import ApplicationForm from "../../components/application/ApplicationForm";
 
@@ -9,6 +10,7 @@ import { getCandidates } from "../../services/candidateService";
 import { createApplication } from "../../services/applicationService";
 
 const CreateApplication = () => {
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
 
   const [candidates, setCandidates] = useState([]);
@@ -25,9 +27,10 @@ const CreateApplication = () => {
         const [jobsData, candidatesData] = await Promise.all([
           getJobs({
             status: "published",
+            summary: true,
           }),
 
-          getCandidates(),
+          getCandidates({ summary: true }),
         ]);
 
         setJobs(jobsData.jobs || []);
@@ -50,7 +53,7 @@ const CreateApplication = () => {
 
       await createApplication(data);
 
-      window.location.href = "/applications";
+      navigate("/applications");
     } catch (error) {
       setError(error.response?.data?.message || "Failed to create application");
     } finally {

@@ -1,7 +1,7 @@
 import api from "./api";
 
-export const getApplications = async (params = {}) => {
-  const response = await api.get("/applications", { params });
+export const getApplications = async (params = {}, signal) => {
+  const response = await api.get("/applications", { params, signal });
 
   return response.data;
 };
